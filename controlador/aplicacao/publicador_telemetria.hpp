@@ -2,9 +2,11 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
 #include "json.hpp"
 
+#include "dominio/alarme.hpp"
 #include "dominio/aquisicao.hpp"
 #include "infraestrutura/escritor_arquivo.hpp"
 
@@ -16,8 +18,9 @@ public:
         : escritor_(std::move(caminho)) {}
 
     // Grava telemetria.json preservando os campos da aquisicao e
-    // acrescentando a lista de alarmes (vazia nesta etapa).
-    void publicar(const dominio::Aquisicao& aq) const {
+    // acrescentando a lista de alarmes avaliados.
+    void publicar(const dominio::Aquisicao& aq,
+                  const std::vector<dominio::Alarme>& alarmes) const {
         nlohmann::json j;
         j["versao"] = aq.versao();
         j["sessao"] = aq.sessao();
@@ -55,7 +58,15 @@ public:
         } else {
             j["motivo_seguro"] = nullptr;
         }
+
         j["alarmes"] = nlohmann::json::array();
+        for (const auto& a : alarmes) {
+            nlohmann::json item;
+            item["codigo"] = a.codigo();
+            item["mensagem"] = a.mensagem();
+            item["severidade"] = a.severidade();
+            j["alarmes"].push_back(std::move(item));
+        }
 
         escritor_.escrever(j.dump(2) + "\n");
     }

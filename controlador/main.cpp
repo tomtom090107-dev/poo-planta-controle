@@ -6,6 +6,7 @@
 #include <string>
 #include <thread>
 
+#include "aplicacao/avaliador_alarmes.hpp"
 #include "aplicacao/gerenciador_comando.hpp"
 #include "aplicacao/politica.hpp"
 #include "aplicacao/politica_conservadora.hpp"
@@ -82,7 +83,9 @@ int processar_uma(const fs::path& dados, aplicacao::Politica& politica) {
     const auto& aq = *resultado.aquisicao;
 
     try {
-        aplicacao::PublicadorTelemetria(dados / "telemetria.json").publicar(aq);
+        aplicacao::AvaliadorAlarmes avaliador;
+        const auto alarmes = avaliador.avaliar(aq);
+        aplicacao::PublicadorTelemetria(dados / "telemetria.json").publicar(aq, alarmes);
     } catch (const std::exception& e) {
         std::cerr << "ERRO: " << e.what() << "\n";
         return 3;
