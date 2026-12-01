@@ -93,8 +93,12 @@ def main() -> None:
     st.subheader("Historico")
     series = series_para_grafico(linhas)
     if series["nivel"]:
-        st.line_chart({"nivel": series["nivel"],
-                       "temperatura": series["temperatura"]})
+        import pandas as pd
+        df = pd.DataFrame(
+            {"nivel": series["nivel"], "temperatura": series["temperatura"]},
+            index=series["rotulos"],
+        )
+        st.line_chart(df)
     else:
         st.info("Sem historico ainda.")
 
